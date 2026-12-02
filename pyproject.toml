@@ -1,0 +1,54 @@
+[project]
+name = "ai-internal-ops-core"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "httpx>=0.28,<1",
+    "python-dotenv>=1,<2",
+    "pydantic>=2,<3",
+    "pydantic-settings>=2,<3",
+    "fastapi>=0.115,<1",
+    "uvicorn>=0.30,<1",
+    "PyYAML>=6,<7",
+    "openpyxl>=3.1,<4",
+    "Jinja2>=3.1,<4",
+]
+
+[project.scripts]
+ai-internal-ops-core = "ai_internal_ops_core.api.app:main"
+internal-ops-report = "ai_internal_ops_core.reporting.excel_report:main"
+
+[tool.setuptools.package-data]
+"ai_internal_ops_core.db" = ["*.sql"]
+"ai_internal_ops_core.api" = ["templates/*.html", "static/*"]
+
+[project.optional-dependencies]
+dev = ["ruff", "mypy", "pytest", "httpx2>=2,<3", "types-PyYAML", "types-openpyxl"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+extend-exclude = ["Референсы"]
+cache-dir = "D:/cache/b24-hr-kedo-ops/ruff"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+cache_dir = "D:/cache/b24-hr-kedo-ops/mypy"
+exclude = "Референсы/"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-W error"
+cache_dir = "D:/cache/b24-hr-kedo-ops/pytest"

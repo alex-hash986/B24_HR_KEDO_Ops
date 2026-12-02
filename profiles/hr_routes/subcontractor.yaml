@@ -1,0 +1,15 @@
+profile_id: subcontractor
+version: 1
+role_codes: [subcontractor]
+departments: [DEPT_3]
+ordered_fallbacks: [approval_task]
+steps:
+  - step_id: documents
+    role_code: vendor_manager
+    criterion_ids: [services_agreement, confidentiality_acknowledgment]
+  - step_id: onboarding
+    role_code: vendor_manager
+    criterion_ids: [access_review, onboarding_briefing]
+sla_hours:
+  documents: 24
+  onboarding: 72

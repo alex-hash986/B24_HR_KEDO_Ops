@@ -1,0 +1,15 @@
+profile_id: sales_manager
+version: 1
+role_codes: [sales_manager]
+departments: [DEPT_2]
+ordered_fallbacks: [approval_task]
+steps:
+  - step_id: documents
+    role_code: sales_lead
+    criterion_ids: [sales_policy, confidentiality_acknowledgment]
+  - step_id: onboarding
+    role_code: sales_lead
+    criterion_ids: [access_review, onboarding_briefing]
+sla_hours:
+  documents: 24
+  onboarding: 72

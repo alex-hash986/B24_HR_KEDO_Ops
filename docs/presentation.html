@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B24 HR KEDO Ops · Контроль внутренних операций</title>
+<style>
+:root { color-scheme: light; --ink:#152920; --deep:#123128; --paper:#f5f4eb; --lime:#dff196; --muted:#41584c; --line:#cfdbcf; }
+* { box-sizing:border-box }
+body { margin:0; background:var(--paper); color:var(--ink); font:1rem/1.6 system-ui,sans-serif }
+.wrap { width:min(1120px,92%); margin-inline:auto }
+a { color:inherit; text-underline-offset:.25em }
+:focus-visible { outline:3px solid #b85e19; outline-offset:4px }
+header { background:var(--deep); color:#f6faed }
+nav { display:flex; flex-wrap:wrap; gap:.6rem 1.5rem; padding:1rem 0; border-bottom:1px solid #597a69 }
+nav a:first-child { margin-right:auto; font-weight:750 }
+.hero, section { padding-block:clamp(2.8rem,7vw,6rem) }
+section { border-bottom:1px solid var(--line) }
+h1,h2,h3,p { margin:0 0 .7em }
+h1,h2 { line-height:1.06; letter-spacing:-.045em; text-wrap:balance }
+h1 { font-size:clamp(2.5rem,7vw,5.8rem); max-width:16ch }
+h2 { font-size:clamp(2rem,5vw,3.5rem) }
+h3 { line-height:1.25 }
+.lead { font-size:1.15rem; max-width:68ch }
+.hero .lead { color:#e2eddf }
+.cta { display:inline-block; margin-top:.7rem; background:var(--lime); color:var(--deep); border-radius:.35rem; padding:.7rem 1.1rem; font-weight:750 }
+.grid,.calc { display:grid; gap:1rem }
+.grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)) }
+.calc { grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr)); align-items:start }
+.card { min-width:0; background:#fff; border:1px solid var(--line); border-radius:.8rem; padding:clamp(1rem,2vw,1.5rem) }
+.card > :last-child { margin-bottom:0 }
+.flow { list-style:none; padding:0; margin:1rem 0 }
+.flow b { display:block; color:#31634d; margin-bottom:.35rem }
+.band { background:#e6eddf; padding:.9rem 1rem; border-left:.28rem solid #387357; margin-bottom:1rem; overflow-wrap:anywhere }
+.guards { margin:1rem 0 0; padding-left:1.2rem }
+.guards li+li { margin-top:.45rem }
+.inputs { display:grid; gap:.8rem }
+label { display:grid; grid-template-columns:1fr auto; gap:.25rem .8rem; align-items:center; font-weight:600 }
+input { min-width:0; font:inherit; accent-color:#2a644e }
+input[type=range] { grid-column:1/-1; width:100%; margin:0 }
+input[type=number] { width:6.5rem; border:1px solid #8c9d91; border-radius:.3rem; padding:.2rem .35rem }
+details { margin-top:1.2rem }
+summary { font-weight:700; cursor:pointer }
+details .inputs { margin-top:.8rem }
+.results { background:var(--deep); color:#fff }
+dl { margin:0 }
+.result-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem }
+dt { color:#d2e4d8; line-height:1.35 }
+dd { color:var(--lime); margin:.15rem 0 0; font-size:clamp(1.2rem,3vw,1.8rem); font-weight:750; overflow-wrap:anywhere }
+.metrics { margin-top:1.2rem; border-top:1px solid #597a69; padding-top:1rem }
+.bar { height:.6rem; border-radius:1rem; background:#315548; overflow:hidden; margin:.3rem 0 .8rem }
+.bar span { display:block; height:100%; background:var(--lime) }
+.small { font-size:.9rem; color:var(--muted) }
+.results .small { color:#d2e4d8 }
+footer { padding:1.4rem 0 }
+@media (max-width:560px) { nav a:first-child { flex-basis:100% } }
+@media print { nav,.cta { display:none } header,.results { background:white; color:var(--ink) } .hero .lead,dt,dd,.results .small { color:var(--ink) } section,.hero { padding-block:1rem } .card { break-inside:avoid } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <nav aria-label="Разделы"><a href="#top">B24 HR KEDO Ops</a><a href="#architecture">Архитектура</a><a href="#roi">Экономика</a><a href="#demo">Демонстрация</a></nav>
+    <div class="hero" id="top">
+      <h1>От онбординга до проверки результата</h1>
+      <p class="lead">Оркестрация кадровых маршрутов, контроль качества задач и балансировка загрузки команд в Битрикс24.</p>
+      <p class="lead">Роботы и бизнес-процессы могут поставить задачу и напомнить о сроке. Чтобы проверить выполненный результат, HR и руководители сверяют критерии, ищут пропущенные согласования и вручную сопоставляют загрузку отделов.</p>
+      <a class="cta" href="#roi">Рассчитать экономику отдела</a>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <section id="architecture">
+    <h2>Одно ядро, три модуля</h2>
+    <p class="band"><strong>ai-internal-ops-core</strong> · REST Битрикс24 или эмулятор → общие контракты, события, SQLite WAL и шлюз LLM</p>
+    <ol class="grid flow" aria-label="Последовательность H1, H2, H3">
+      <li class="card"><b>H1 →</b><h3>КЭДО и онбординг</h3><p>Выбирает маршрут, назначает шаги с критериями и отслеживает сроки. При отказе КЭДО создаёт задачу согласующему.</p></li>
+      <li class="card"><b>H2 →</b><h3>AI-ревизор задач</h3><p>Проверяет чек-лист и артефакты завершённых поручений. Возвращает задачу по проверяемому основанию или направляет её на сверку.</p></li>
+      <li class="card"><b>H3</b><h3>Балансировка отделов</h3><p>Сопоставляет утверждённые минуты и мощность команд и субподрядчиков. Решение о переносе принимает руководитель.</p></li>
+    </ol>
+    <ul class="guards">
+      <li><strong>PiiRedactionGuard</strong> маскирует контакты, документы и известные имена до хранения снимка и вызова модели.</li>
+      <li><strong>DeliverableEvidenceGuard</strong> сверяет основание возврата с актуальной ревизией и критерием.</li>
+      <li><strong>Защита ONTASKUPDATE</strong> использует CAS, дедупликацию и подавление подтверждённого собственного перехода.</li>
+      <li><strong>FinOps</strong> резервирует лимит до вызова. Локальный fallback стоит 0 ₽, состоявшиеся платные попытки учитываются отдельно.</li>
+    </ul>
+  </section>
+  <section id="roi">
+    <h2>Экономика HR и контроля задач</h2>
+    <p class="lead">Сценарная оценка. Замените допущения замерами своего пилота. Численность используется для расчёта объёма проверок на 100 сотрудников.</p>
+    <div class="calc">
+      <form class="card" id="calculator" aria-label="Входные данные экономики">
+        <div class="inputs">
+          <label>Сотрудники <output id="staff-value" for="staff"></output><input id="staff" type="range" min="1" max="10000" value="350"></label>
+          <label>Наймы и переводы в месяц <output id="hires-value" for="hires"></output><input id="hires" type="range" min="0" max="500" value="20"></label>
+          <label>Задачи на контроле в месяц <output id="tasks-value" for="tasks"></output><input id="tasks" type="range" min="0" max="10000" value="400"></label>
+          <label>Стоимость часа, ₽ <output id="rate-value" for="rate"></output><input id="rate" type="range" min="0" max="20000" step="50" value="1600"></label>
+        </div>
+        <details>
+          <summary>Допущения и затраты</summary>
+          <div class="inputs">
+            <label>HR вручную, мин/маршрут <input id="hr-before" type="number" min="0" max="1440" value="60"></label>
+            <label>HR с системой, мин/маршрут <input id="hr-after" type="number" min="0" max="1440" value="25"></label>
+            <label>Руководитель вручную, мин/задачу <input id="lead-before" type="number" min="0" max="1440" value="12"></label>
+            <label>Руководитель с системой, мин/задачу <input id="lead-after" type="number" min="0" max="1440" value="5"></label>
+            <label>Формальные закрытия до, % <input id="bad-before" type="number" min="0" max="100" step=".1" value="20"></label>
+            <label>Формальные закрытия после, % <input id="bad-after" type="number" min="0" max="100" step=".1" value="12"></label>
+            <label>LLM, ₽ за цикл H2 <input id="cycle" type="number" min="0" max="1000000" step=".01" value="3"></label>
+            <label>Поддержка, ₽/мес. <input id="support" type="number" min="0" max="100000000" value="5000"></label>
+            <label>Внедрение, ₽ <input id="setup" type="number" min="0" max="100000000" value="120000"></label>
+          </div>
+        </details>
+        <p class="small">Один цикл H2 на проверяемую задачу. Стоимость цикла включает средние расходы на повторы. При локальном fallback укажите 0 ₽. Контроль качества измеряется отдельно от денежного эффекта.</p>
+      </form>
+      <div class="card results">
+        <noscript>Для пересчёта экономики включите JavaScript.</noscript>
+        <dl class="result-grid" aria-live="polite">
+          <div><dt>Часы HR в месяц</dt><dd id="hr-hours">—</dd></div>
+          <div><dt>Часы руководителя в месяц</dt><dd id="lead-hours">—</dd></div>
+          <div><dt>Эффект первого года</dt><dd id="annual">—</dd></div>
+          <div><dt>Окупаемость</dt><dd id="payback">—</dd></div>
+          <div><dt>ROI первого года</dt><dd id="roi-percent">—</dd></div>
+          <div><dt>Снижение формальных закрытий</dt><dd id="quality">—</dd></div>
+          <div><dt>Аудиты на 100 сотрудников в месяц</dt><dd id="density">—</dd></div>
+        </dl>
+        <div class="metrics" aria-label="Месячные затраты на контроль задач">
+          <div>Ручной контроль H2 · <strong id="manual">—</strong></div>
+          <div class="bar" aria-hidden="true"><span id="manual-bar"></span></div>
+          <div>LLM-циклы H2 · <strong id="llm">—</strong></div>
+          <div class="bar" aria-hidden="true"><span id="llm-bar"></span></div>
+          <p class="small">Столбцы сравнивают стоимость ручных проверок и LLM. Годовой эффект учитывает остаточную ручную работу, поддержку и внедрение.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="demo">
+    <h2>Что увидит оператор</h2>
+    <div class="grid">
+      <article class="card"><h3>Четыре листа Excel</h3><ol><li>Сводка по отделам</li><li>Маршруты КЭДО и онбординг</li><li>Аудит качества задач</li><li>Рекомендации по балансировке</li></ol><p>Отчёт объединяет нагрузку, сроки, основания решений и телеметрию аудита.</p></article>
+      <article class="card"><h3>Локальная панель</h3><p>Фильтры маршрутов, скан задач, решения по рекомендациям и скачивание <code>internal_ops_report.xlsx</code>.</p><p>После запуска ядра откройте <a href="http://127.0.0.1:8071/ui">панель оператора</a>.</p></article>
+      <article class="card"><h3>Ограниченный вебхук</h3><p>КЭДО переходит к задаче согласования, оргструктуру заменяют утверждённые связки ролей. Без чата аудит использует доступные доказательства и передаёт спорные случаи на ручную проверку.</p></article>
+    </div>
+  </section>
+</main>
+<footer class="wrap">B24_HR_KEDO_Ops · v0.1.0</footer>
+<script>
+"use strict";
+const byId = id => document.getElementById(id);
+const number = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 1 });
+const rubles = new Intl.NumberFormat("ru-RU", {
+  style: "currency", currency: "RUB", maximumFractionDigits: 0
+});
+const read = id => {
+  const input = byId(id);
+  return Math.min(Number(input.max), Math.max(Number(input.min), input.valueAsNumber || 0));
+};
+const show = (id, value) => { byId(id).textContent = value; };
+
+function calculate() {
+  const staff = read("staff");
+  const hires = read("hires");
+  const tasks = read("tasks");
+  const rate = read("rate");
+  for (const id of ["staff", "hires", "tasks", "rate"]) {
+    show(id + "-value", number.format(read(id)));
+  }
+  const hrHours = hires * (read("hr-before") - read("hr-after")) / 60;
+  const leadHours = tasks * (read("lead-before") - read("lead-after")) / 60;
+  const manual = tasks * read("lead-before") * rate / 60;
+  const llm = tasks * read("cycle");
+  const setup = read("setup");
+  const monthly = (hrHours + leadHours) * rate - llm - read("support");
+  const yearEffect = 12 * monthly - setup;
+  const yearCosts = setup + 12 * (llm + read("support"));
+  const decrease = read("bad-before") - read("bad-after");
+  show("hr-hours", number.format(hrHours) + " ч");
+  show("lead-hours", number.format(leadHours) + " ч");
+  show("annual", rubles.format(yearEffect));
+  show("roi-percent", yearCosts > 0 ? number.format(100 * yearEffect / yearCosts) + "%" : "Без затрат");
+  show("payback", monthly > 0 ? number.format(setup / monthly) + " мес." : "Нет");
+  show("quality", tasks ? number.format(decrease) + " п. п." : "Нет задач");
+  show("density", number.format(100 * tasks / staff));
+  show("manual", rubles.format(manual));
+  show("llm", rubles.format(llm));
+  const scale = Math.max(1, manual, llm);
+  byId("manual-bar").style.width = 100 * manual / scale + "%";
+  byId("llm-bar").style.width = 100 * llm / scale + "%";
+}
+
+byId("calculator").addEventListener("input", calculate);
+byId("calculator").addEventListener("submit", event => event.preventDefault());
+calculate();
+</script>
+</body>
+</html>

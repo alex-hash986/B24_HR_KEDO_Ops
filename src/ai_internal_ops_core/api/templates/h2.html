@@ -1,0 +1,24 @@
+<section id="h2" aria-labelledby="h2-title">
+  <div class="section-heading">
+    <h2 id="h2-title">H2 · Журнал ревизии задач</h2>
+    {% if actions %}
+    <button hx-post="/ui/h2/scan?mode={{ mode }}" hx-target="#h2" hx-swap="outerHTML" hx-disabled-elt="this">
+      Сканировать [ai-audit]
+    </button>
+    {% endif %}
+  </div>
+  {% if scanned is defined %}<p role="status">Задач в пакете · {{ scanned }}</p>{% endif %}
+  <div class="table"><table>
+    <thead><tr><th>Задача / ревизия</th><th>Аудит (UTC)</th><th>Вердикт</th><th>Комментарии</th><th>EvidenceRef</th></tr></thead>
+    <tbody>{% for row in audits %}
+      <tr><td>{{ row.task }} / {{ row.revision }}</td><td>{{ row.date }}</td>
+        <td><strong>{{ row.verdict }}</strong><br>{{ row.state }}{% if row.reason %} · {{ row.reason }}{% endif %}</td>
+        <td{% if row.comments == 'unavailable' %} class="late"{% endif %}>{{ row.comments }}</td>
+        <td>{% for ref in row.evidence %}
+          <div>{{ 'Пункт чек-листа' if ref.kind == 'checklist_item' else 'Артефакт ТЗ' }}
+          {{ ref.ref_id }} · {{ ref.criterion_id }} · {{ ref.violation_code }}</div>
+          {% else %}—{% endfor %}
+        </td></tr>
+    {% else %}<tr><td colspan="5">Журнал пуст.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>

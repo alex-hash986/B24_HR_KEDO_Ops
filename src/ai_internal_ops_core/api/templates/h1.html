@@ -1,0 +1,37 @@
+<section id="h1" aria-labelledby="h1-title">
+  <h2 id="h1-title">H1 · Маршруты КЭДО и онбординга</h2>
+  <div class="toolbar">
+    <form method="get" action="/ui/h1" hx-get="/ui/h1" hx-target="#h1" hx-swap="outerHTML">
+      <input type="hidden" name="mode" value="{{ mode }}">
+      <label>Статус <select name="state"><option value="">Все</option>
+        {% for value in states %}<option {% if state == value %}selected{% endif %}>{{ value }}</option>{% endfor %}
+      </select></label>
+      <label>Канал <select name="channel"><option value="">Все</option>
+        {% for value in channels %}<option {% if channel == value %}selected{% endif %}>{{ value }}</option>{% endfor %}
+      </select></label>
+      <button>Фильтровать</button>
+    </form>
+    {% if actions and mode == 'emulator' %}
+    <form method="post" action="/ui/h1/start?mode={{ mode }}" hx-post="/ui/h1/start?mode={{ mode }}"
+          hx-target="#h1" hx-swap="outerHTML" hx-disabled-elt="find button">
+      <input type="hidden" name="route_key" value="{{ route_key }}">
+      <label>Тестовый профиль <select name="profile">
+        {% for profile in profiles %}<option>{{ profile }}</option>{% endfor %}
+      </select></label>
+      <button>Запустить маршрут</button>
+    </form>
+    {% endif %}
+  </div>
+  {% if message %}<p role="status">{{ message }}</p>{% endif %}
+  <div class="table"><table>
+    <thead><tr><th>Маршрут</th><th>Сотрудник</th><th>Отдел</th><th>Профиль</th><th>Статус</th><th>Канал</th><th>SLA (UTC)</th></tr></thead>
+    <tbody>{% for row in routes %}
+      <tr><td><code>{{ row.id }}</code></td><td>{{ row.employee_id }}</td>
+        <td>{{ row.department_id or '—' }}</td><td>{{ row.profile_id }}</td><td>{{ row.state }}</td>
+        <td>{{ row.channel or '—' }}</td>
+        <td{% if row.late %} class="late"{% endif %}>
+          {% if row.late %}Просрочено · {% endif %}{{ row.deadline or '—' }}
+        </td></tr>
+    {% else %}<tr><td colspan="7">Нет маршрутов по выбранным условиям.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>

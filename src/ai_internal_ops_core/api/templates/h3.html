@@ -1,0 +1,18 @@
+<section id="h3" aria-labelledby="h3-title">
+  <h2 id="h3-title">H3 · Загрузка подразделений</h2>
+  {% if departments %}<p>Окно UTC · {{ departments[0].window_start }} — {{ departments[0].window_end }}</p>{% endif %}
+  <div class="table"><table>
+    <thead><tr><th>Отдел</th><th>Спрос, мин</th><th>Мощность, мин</th><th>DepartmentLoadIndex</th><th>ReworkRate</th></tr></thead>
+    <tbody>{% for dept in departments %}
+      <tr><td>{{ dept.department_id }}</td><td>{{ dept.demand_minutes }}</td><td>{{ dept.capacity_minutes }}</td>
+        <td>{{ dept.department_load_index if dept.department_load_index is not none else '—' }}</td>
+        <td>{{ dept.rework_rate if dept.rework_rate is not none else '—' }}</td></tr>
+    {% else %}<tr><td colspan="5">Нет расчёта для утверждённого окна.</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <h3>Очередь рекомендаций</h3>
+  <div class="table"><table>
+    <thead><tr><th>Задача</th><th>Исходный отдел</th><th>Целевой отдел</th><th>Основание</th><th>Решение</th></tr></thead>
+    <tbody>{% for item in recommendations %}{% include "recommendation.html" %}
+    {% else %}<tr><td colspan="5">Нет рекомендаций на согласовании.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>

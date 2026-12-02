@@ -1,0 +1,9 @@
+title = "B24 HR KEDO Ops"
+[extend]
+useDefault = true
+
+[[rules]]
+id = "bitrix24-incoming-webhook"
+description = "Incoming Bitrix24 credential"
+regex = '''https://[A-Za-z0-9.-]+/rest/[0-9]+/([A-Za-z0-9_-]{8,})(?:/|\b)'''
+secretGroup = 1

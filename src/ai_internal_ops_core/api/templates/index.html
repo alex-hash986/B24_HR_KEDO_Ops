@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="htmx-config" content='{"allowEval":false,"allowScriptTags":false,"includeIndicatorStyles":false,"selfRequestsOnly":true,"historyCacheSize":0}'>
+  <title>Операционный контроль · ai-solutions</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/ui/static/panel.css">
+  <script defer src="/ui/static/htmx.min.js"></script>
+  <script defer src="/ui/static/panel.js"></script>
+</head>
+<body class="{{ mode }}">
+  <header class="masthead">
+    <div><span class="brand">ai-solutions / Internal Ops</span><h1>Операционный контроль</h1></div>
+    <div class="contour"><strong>{{ mode|upper }}</strong>
+      <span>{{ 'Активный контур' if mode == active else 'Только чтение · активен ' ~ active|upper }}</span>
+    </div>
+  </header>
+  <main>
+    <nav aria-label="Контуры">
+      <a href="/ui?mode=emulator" {% if mode == 'emulator' %}aria-current="page"{% endif %}>Эмулятор</a>
+      <a href="/ui?mode=cloud" {% if mode == 'cloud' %}aria-current="page"{% endif %}>Облако</a>
+      <a class="export" href="/ui/internal_ops_report.xlsx?mode={{ mode }}">Скачать Excel-отчёт (internal_ops_report.xlsx)</a>
+    </nav>
+    {% if actions %}
+    <div class="access">
+      <label for="approval-token">Локальный токен операций</label>
+      <input id="approval-token" type="password" autocomplete="off" spellcheck="false">
+    </div>
+    {% elif mode == active %}
+    <p class="access">Для операций требуется настройка APPROVAL_TOKEN.</p>
+    {% endif %}
+    <p id="request-error" role="status" hidden></p>
+    {% include "dashboard.html" %}
+    {% for id, title in [('h1','Маршруты КЭДО и онбординга'), ('h2','Ревизия задач'), ('h3','Загрузка и рекомендации')] %}
+    <section id="{{ id }}" hx-get="/ui/{{ id }}?mode={{ mode }}" hx-trigger="load" hx-swap="outerHTML">
+      <h2>{{ title }}</h2><p>Загрузка…</p>
+    </section>
+    {% endfor %}
+  </main>
+</body>
+</html>

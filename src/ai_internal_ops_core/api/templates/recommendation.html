@@ -1,0 +1,12 @@
+<tr><td>{{ item.task }}</td><td>{{ item.source }}</td><td>{{ item.target }}</td>
+  <td>{{ item.reasons|join(', ') }}</td>
+  <td><strong aria-live="polite">{{ item.state }}</strong>
+    {% if actions and item.key and item.state == 'PENDING_APPROVAL' %}
+    <div class="decisions">
+      <button hx-post="/ui/h3/{{ item.key }}/approved?mode={{ mode }}" hx-target="closest tr"
+              hx-swap="outerHTML" hx-disabled-elt="this, next button">Утвердить</button>
+      <button class="secondary" hx-post="/ui/h3/{{ item.key }}/rejected?mode={{ mode }}" hx-target="closest tr"
+              hx-swap="outerHTML" hx-disabled-elt="this, previous button">Отклонить</button>
+    </div>
+    {% endif %}
+  </td></tr>

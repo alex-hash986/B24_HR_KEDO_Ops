@@ -1,0 +1,15 @@
+profile_id: backend_developer
+version: 1
+role_codes: [backend_developer]
+departments: [DEPT_1]
+ordered_fallbacks: [approval_task]
+steps:
+  - step_id: documents
+    role_code: hr_approver
+    criterion_ids: [employment_agreement, confidentiality_acknowledgment]
+  - step_id: onboarding
+    role_code: hr_approver
+    criterion_ids: [access_review, onboarding_briefing]
+sla_hours:
+  documents: 24
+  onboarding: 72

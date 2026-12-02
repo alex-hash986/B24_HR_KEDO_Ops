@@ -1,0 +1,26 @@
+<section id="dashboard" aria-labelledby="summary-title"
+         hx-get="/ui/dashboard?mode={{ mode }}" hx-trigger="every 30s, metrics-changed from:body"
+         hx-swap="outerHTML">
+  <h2 id="summary-title">Сводка</h2>
+  <div class="cards">
+    <article><h3>Активные маршруты</h3><strong>{{ active_count }}</strong>
+      <p>Доля fallback · {{ fallback }}<br>Просрочено по SLA · {{ late }}</p></article>
+    <article><h3>Аудиты</h3><strong>{{ reviewed }}</strong>
+      <p>Принято · {{ accepted }}<br>Возвращено · {{ rework }}</p></article>
+    <article><h3>Загрузка и возвраты</h3>
+      {% for dept in departments %}
+      <p>{{ dept.department_id }} · {{ dept.department_load_index if dept.department_load_index is not none else '—' }}
+        / {{ dept.rework_rate if dept.rework_rate is not none else '—' }}</p>
+      {% else %}<p>Нет расчёта нагрузки</p>{% endfor %}
+      <small>DepartmentLoadIndex / ReworkRate</small>
+    </article>
+    <article><h3>FinOps</h3><strong>{{ fallbacks }}</strong>
+      <p>Срабатывания fallback за 0 ₽</p>
+      <details><summary>Последние циклы</summary>
+        {% for cycle in cycles %}
+        <p><code>{{ cycle.id }}</code><br>{{ cycle.cost ~ ' ₽' if cycle.cost is not none else 'Расход уточняется' }} · fallback {{ cycle.fallback }}</p>
+        {% else %}<p>Нет телеметрии</p>{% endfor %}
+      </details>
+    </article>
+  </div>
+</section>
